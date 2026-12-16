@@ -1,0 +1,12 @@
+No.,Task,Sub-Task,When to do,Instructor,Course Manager,TA,Student
+1,Course Kickoff,Finalize Calendar,Beginning of Sem,Approve semester schedule and weightages,Publish CS101 master schedule to all sections,Review full-semester timeline,Review course schedule
+2,Course Kickoff,TA Onboarding,Beginning of Sem,Brief TAs on teaching goals and grading norms,Assign TAs to tutorial and lab batches,Complete onboarding and join TA channel,
+3,Course Kickoff,Tutorial & Lab Batches,Beginning of Sem,Approve batch distribution,Publish batch lists and room allocations,Check assigned student roster,Verify assigned tutorial and lab batch
+4,Lectures & Tutorials,Weekly Lectures & Demos,Weekly,Deliver lectures and share live coding examples,Upload recordings and slides to portal,Monitor Q&A forum and summarize common doubts,Attend lectures and practice code demos
+5,Lectures & Tutorials,Weekly Tutorials,Weekly,Prepare tutorial problem sheets,Track tutorial attendance,Lead tutorial sessions and work through problems,Attempt problems and participate in tutorial
+6,Quiz / Exam,Finalize Dates,Beginning of Sem,Finalize the dates and convey to the course manager,Note the date in the schedule; convey to the TAs/students,See the schedule,See the schedule
+7,Quiz / Exam,Booking rooms,Beginning of Sem,,Contact office to book rooms and convey the requirements,,
+8,Lectures & Tutorials,Seating Plan,1 week before the exam,,Prepare seating plan and share with the students,,See the plan
+9,Quiz / Exam,Conduct quiz/exam,On the exam date,Conduct the exam,"Mark attendance of TAs, Give papers to CSE office","Invigilate, mark attendance of the students",Attempt the exam
+10,Course Project,Team Formation & Proposal,Mid-semester,Define project themes and evaluation criteria,Collect team registrations and assign mentors,Review proposals and approve scope,Form team and submit project proposal
+11,Course Kickoff,Final Demo & Grading,End of Sem,Review top projects and finalize grades,Schedule demo slots and compile final scores,Evaluate code and conduct project demos,Present live demo and submit final report

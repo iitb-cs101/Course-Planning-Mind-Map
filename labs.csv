@@ -1,0 +1,9 @@
+No.,Task,Sub-Task,When to do,Instructor,Course Manager,Lab Staff,TA,Student
+1,Lab Infrastructure,Software & Environment Setup,Beginning of Sem,Specify required compilers and tools,Share tool list with lab team,Install and test software image on all lab machines,Verify sample programs on lab machines,Review setup instructions
+2,,Batch & Lab Allocation,Beginning of Sem,Approve batch sizes,Assign student batches and lab timings,Confirm lab availability and seat count,Note assigned batch and slot,Check assigned lab batch and seat
+3,Weekly Labs,Prepare Lab Sheet,3 days before lab,Design lab problem statement and test cases,Upload lab sheet to portal,,Dry-run problems and prepare hints,Read pre-lab material
+4,,Conduct Lab Session,Weekly,Supervise lab and address conceptual doubts,Monitor attendance logs,Resolve hardware or network issues,Assist students during lab and check progress,Implement and test assigned exercises
+5,,Submission & Viva,Weekly,Spot-check grading consistency,Record weekly lab scores,,Conduct viva and grade lab submissions,Submit code and attend viva
+6,Lab Exam,Finalize Dates,Beginning of Sem,Finalize the dates and convey to the course manager,Note the date in the schedule; convey to the TAs/students,Block lab slots for exam,See the schedule,See the schedule
+7,,Book labs & Lockdown Setup,1 week before the exam,Share exam environment constraints,Confirm lab bookings and seating chart,Configure exam login and disable internet access,Test exam submission portal,Check lab room and slot
+8,,Conduct Lab Exam,On the exam date,Conduct the exam and resolve clarifications,"Mark attendance of TAs, Archive exam logs",Provide on-site system support,"Invigilate, mark attendance of the students",Attempt the lab exam
