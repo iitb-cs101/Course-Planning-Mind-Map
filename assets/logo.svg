@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Course Planning — Responsibility Mind Map Logo">
+  <!-- Rounded app icon card matching app paper palette -->
+  <rect x="6" y="6" width="188" height="188" rx="42" fill="#f7f8fc" stroke="#d9deea" stroke-width="2" />
+  <rect x="13" y="13" width="174" height="174" rx="35" fill="#ffffff" opacity="0.55" />
+
+  <!-- Subtle orbital guide rings -->
+  <circle cx="100" cy="100" r="61" fill="none" stroke="#d5dced" stroke-width="1.5" stroke-dasharray="4 6" />
+  <circle cx="100" cy="100" r="42" fill="none" stroke="#e5eaf6" stroke-width="1.2" />
+
+  <!-- Clean radial spokes (matching the app's Radial View) -->
+  <line x1="100" y1="100" x2="100" y2="39" stroke="#4a78ff" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+  <line x1="100" y1="100" x2="158" y2="81" stroke="#37ad82" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+  <line x1="100" y1="100" x2="136" y2="149" stroke="#f59a4a" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+  <line x1="100" y1="100" x2="64" y2="149" stroke="#df6c79" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+  <line x1="100" y1="100" x2="42" y2="81" stroke="#8d72d8" stroke-width="3" stroke-linecap="round" opacity="0.82" />
+
+  <!-- Subtle mid-orbit accent dots on the outer ring -->
+  <circle cx="136" cy="51" r="3" fill="#4a78ff" opacity="0.45" />
+  <circle cx="158" cy="119" r="3" fill="#37ad82" opacity="0.45" />
+  <circle cx="100" cy="161" r="3" fill="#f59a4a" opacity="0.45" />
+  <circle cx="42" cy="119" r="3" fill="#df6c79" opacity="0.45" />
+  <circle cx="64" cy="51" r="3" fill="#8d72d8" opacity="0.45" />
+
+  <!-- 5 Symmetric Satellite Nodes (soft shadow + white card + role color ring & core) -->
+  <!-- Top: Blue (#4a78ff) -->
+  <circle cx="100" cy="41.5" r="13.5" fill="#dce2f0" />
+  <circle cx="100" cy="39" r="13" fill="#ffffff" stroke="#4a78ff" stroke-width="3" />
+  <circle cx="100" cy="39" r="5" fill="#4a78ff" />
+
+  <!-- Upper-Right: Green (#37ad82) -->
+  <circle cx="158" cy="83.5" r="13.5" fill="#dce2f0" />
+  <circle cx="158" cy="81" r="13" fill="#ffffff" stroke="#37ad82" stroke-width="3" />
+  <circle cx="158" cy="81" r="5" fill="#37ad82" />
+
+  <!-- Lower-Right: Orange (#f59a4a) -->
+  <circle cx="136" cy="151.5" r="13.5" fill="#dce2f0" />
+  <circle cx="136" cy="149" r="13" fill="#ffffff" stroke="#f59a4a" stroke-width="3" />
+  <circle cx="136" cy="149" r="5" fill="#f59a4a" />
+
+  <!-- Lower-Left: Coral (#df6c79) -->
+  <circle cx="64" cy="151.5" r="13.5" fill="#dce2f0" />
+  <circle cx="64" cy="149" r="13" fill="#ffffff" stroke="#df6c79" stroke-width="3" />
+  <circle cx="64" cy="149" r="5" fill="#df6c79" />
+
+  <!-- Upper-Left: Purple (#8d72d8) -->
+  <circle cx="42" cy="83.5" r="13.5" fill="#dce2f0" />
+  <circle cx="42" cy="81" r="13" fill="#ffffff" stroke="#8d72d8" stroke-width="3" />
+  <circle cx="42" cy="81" r="5" fill="#8d72d8" />
+
+  <!-- Central dark-navy hub node (exact #182037 from app) -->
+  <circle cx="100" cy="103.5" r="32.5" fill="#cfd6e8" />
+  <circle cx="100" cy="100" r="31.5" fill="#182037" />
+  <circle cx="100" cy="100" r="27" fill="none" stroke="#4a78ff" stroke-width="1.5" opacity="0.55" />
+
+  <!-- Academic cap emblem inside central hub -->
+  <polygon points="100,84.5 117.5,93.2 100,102 82.5,93.2" fill="#4a78ff" fill-opacity="0.35" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round" />
+  <path d="M 88.5 96.5 V 105.5 C 88.5 108.8 93.7 111.5 100 111.5 C 106.3 111.5 111.5 108.8 111.5 105.5 V 96.5" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+  <line x1="117.5" y1="93.2" x2="117.5" y2="105" stroke="#f59a4a" stroke-width="2.2" stroke-linecap="round" />
+  <circle cx="117.5" cy="106.8" r="2.2" fill="#f59a4a" />
+</svg>

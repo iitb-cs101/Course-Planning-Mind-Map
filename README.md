@@ -1,3 +1,7 @@
+<div align="center">
+
+  <img src="assets/logo.svg" alt="Course Planning — Responsibility Mind Map Logo" width="128" />
+
 # Course Planning — Responsibility Mind Map
 
 ![Course Planning](https://img.shields.io/badge/Purpose-Course%20Planning-4a78ff?style=flat-square)
@@ -11,6 +15,8 @@
 [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/iitb-cs101/Course-Planning-Mind-Map?style=flat-square)](https://github.com/iitb-cs101/Course-Planning-Mind-Map/pulls)
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/iitb-cs101/Course-Planning-Mind-Map?style=flat-square)](https://github.com/iitb-cs101/Course-Planning-Mind-Map/commits)
 [![GitHub License](https://img.shields.io/github/license/iitb-cs101/Course-Planning-Mind-Map?style=flat-square)](https://github.com/iitb-cs101/Course-Planning-Mind-Map)
+
+</div>
 
 ## About
 
