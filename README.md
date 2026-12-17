@@ -27,8 +27,9 @@
 - **Visual Views:** Switch between a radial map for a big-picture overview, a tree for step-by-step viewing, and a timeline grouped chronologically.
 - **Ready-to-Use Course Templates:** Start immediately with built-in templates (such as Theory, Labs, and CS101). Original templates always stay untouched so you can safely experiment and reuse them each semester.
 - **Expand/Collapse:** Expand or collapse individual nodes or everything at once, zoom and pan, fit the entire map to your screen.
+- **Auto-Collapse for Better Viewing:** Toggle `Enable auto-collapse` so expanding a task or sub-task automatically closes other open branches for cleaner viewing in Radial and Tree views (uncheck anytime to keep multiple branches open).
 - **Collapsible Side Bar:** Collapse side bar for more viewing area.
-- **Role & Schedule Filters:** Focus on a single role (such as *Instructor*, *Course Manager*, *TAs*, or *Students*) or narrow down to a specific phase (such as *Beginning of Sem*, *Weekly*, or *Before Exam*).
+- **Multi-Role & Schedule Filters:** Filter by one or multiple roles at once (such as *Instructor*, *Course Manager*, *TAs*, or *Students*), reset anytime with All roles or Clear, or narrow down to a specific phase (such as *Beginning of Sem*, *Weekly*, or *Before Exam*).
 - **Instant Search:** Search across task titles, sub-tasks, schedules, and role responsibilities.
 - **Save:** Save customized copies with Save As, rename or update them anytime, discard unsaved edits
 - **Star favourite:** Star (★) your favorite plan and preferred view so they open automatically next time.
