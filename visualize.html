@@ -72,6 +72,11 @@
     .side-section + .side-section { margin-top: 24px; }
     .side-section.hidden { display: none; }
     .side-title { font-size: 11px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: #9097a8; margin: 4px 8px 10px; }
+    .side-title-row { display: flex; align-items: center; justify-content: space-between; margin: 4px 8px 10px; }
+    .side-title-row .side-title { margin: 0; }
+    .side-clear-btn { padding: 2px 7px; border-radius: 6px; background: #edf2ff; color: #315ed1; font-size: 11px; font-weight: 700; transition: background .15s, color .15s; }
+    .side-clear-btn:hover { background: #dce6ff; color: #244bb5; }
+    .side-clear-btn.hidden { display: none; }
     .side-toggle { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 9px; cursor: pointer; user-select: none; color: #596179; font-size: 13px; transition: background .15s, color .15s; }
     .side-toggle:hover { background: #f5f7fb; color: var(--ink); }
     .side-toggle input { width: 15px; height: 15px; margin: 2px 0 0; accent-color: #4a78ff; cursor: pointer; flex-shrink: 0; }
@@ -82,6 +87,9 @@
     .role-button, .timing-button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 9px; background: transparent; color: #596179; text-align: left; font-size: 13px; }
     .role-button:hover, .timing-button:hover { background: #f5f7fb; }
     .role-button.active, .timing-button.active { background: #edf2ff; color: #315ed1; font-weight: 700; }
+    .role-check { width: 15px; height: 15px; border-radius: 4px; border: 1.5px solid #cbd3e3; background: white; display: grid; place-items: center; font-size: 10px; font-weight: 800; line-height: 1; color: white; flex-shrink: 0; transition: background .15s, border-color .15s; }
+    .role-button.active .role-check { background: #4a78ff; border-color: #4a78ff; }
+    .role-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .role-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .timing-icon { font-size: 12px; color: #8c94a8; flex-shrink: 0; }
     .timing-button.active .timing-icon { color: #315ed1; }
@@ -449,7 +457,10 @@
         </label>
       </div>
       <div class="side-section">
-        <div class="side-title">View responsibilities</div>
+        <div class="side-title-row">
+          <div class="side-title">View responsibilities</div>
+          <button id="clearRolesBtn" class="side-clear-btn hidden" type="button" title="Reset to All roles">Clear</button>
+        </div>
         <div id="roleList" class="role-list"></div>
       </div>
       <div class="side-section">
@@ -732,7 +743,7 @@ let tasks=[];
 let roleColumns=[];
 let timingPhases=[];
 let roleMeta={'All':{dot:'#182037'}};
-let activeRole='All', activeTiming='All', search='', zoom=1, layoutMode='radial';
+let activeRoles=new Set(), activeTiming='All', search='', zoom=1, layoutMode='radial';
 let canvasWidth=1760, canvasHeight=650;
 let rootExpanded=true, expanded=new Set(), expandedSubtasks=new Set();
 let autoCollapse=PlanStorage.getAutoCollapse();
@@ -920,7 +931,7 @@ async function selectPlan(planId, { silent=false, force=false }={}) {
     loadError=entry?.error||null;
   }
 
-  activeRole='All';
+  activeRoles=new Set();
   activeTiming='All';
   search='';
   document.getElementById('search').value='';
@@ -1075,16 +1086,31 @@ function renderRoleDots(roles) {
   return `<div class="subtask-roles"><span class="subtask-role-dots">${dots}</span><span class="subtask-role-count">${roles.length} role${roles.length===1?'':'s'}</span></div>`;
 }
 
+function roleMatchesFilter(roleName, roleFilter=activeRoles) {
+  if(roleFilter==='All') return true;
+  if(typeof roleFilter==='string') return roleName===roleFilter;
+  if(!roleFilter || roleFilter.size===0) return true;
+  return roleFilter.has(roleName);
+}
+
+function getActiveRoleLabel({ compact=false }={}) {
+  if(activeRoles.size===0) return 'All roles';
+  const ordered=roleColumns.filter(r=>activeRoles.has(r));
+  const list=ordered.length ? ordered : [...activeRoles];
+  if(compact && list.length>2) return `${list.length} roles`;
+  return list.join(', ');
+}
+
 function subMatches(s, task, opts={}) {
-  const roleFilter=opts.role!==undefined?opts.role:activeRole;
+  const roleFilter=opts.role!==undefined?opts.role:activeRoles;
   const timingFilter=opts.timing!==undefined?opts.timing:activeTiming;
   if(timingFilter!=='All' && (s.timing||'Unscheduled')!==timingFilter) return false;
   if(search) {
     const haystack=[task?task.title:'', s.title, s.timing, ...s.roles.map(r=>r.text)].join(' ').toLowerCase();
     if(!haystack.includes(search)) return false;
   }
-  if(roleFilter==='All') return true;
-  return s.roles.some(r=>r.name===roleFilter);
+  if(roleFilter==='All' || (roleFilter instanceof Set && roleFilter.size===0)) return true;
+  return s.roles.some(r=>roleMatchesFilter(r.name, roleFilter));
 }
 
 function getFilteredEntries() {
@@ -1114,19 +1140,38 @@ function timingCounts() {
 function updateFilterBadge() {
   const btn=document.getElementById('toggleSidebar');
   if(!btn) return;
-  const hasFilters=activeRole!=='All' || activeTiming!=='All';
+  const hasFilters=activeRoles.size>0 || activeTiming!=='All';
   btn.classList.toggle('has-filters', hasFilters);
 }
 
 function renderRoles() {
   const list=document.getElementById('roleList'), c=roleCounts();
-  list.innerHTML=Object.keys(roleMeta).map(role=>`<button class="role-button ${role===activeRole?'active':''}" data-role="${escapeHTML(role)}"><span class="role-dot" style="background:${roleMeta[role].dot}"></span>${role==='All'?'All roles':escapeHTML(role)}<span class="role-count">${c[role]||0}</span></button>`).join('');
+  const clearBtn=document.getElementById('clearRolesBtn');
+  if(clearBtn) {
+    clearBtn.classList.toggle('hidden', activeRoles.size===0);
+    clearBtn.textContent=activeRoles.size>1 ? `Clear (${activeRoles.size})` : 'Clear';
+  }
+  const allActive=activeRoles.size===0;
+  list.innerHTML=Object.keys(roleMeta).map(role=>{
+    if(role==='All') {
+      return `<button class="role-button ${allActive?'active':''}" data-role="All" aria-pressed="${allActive}"><span class="role-dot" style="background:${roleMeta[role].dot}"></span><span class="role-name">All roles</span><span class="role-count">${c.All||0}</span></button>`;
+    }
+    const isSelected=activeRoles.has(role);
+    return `<button class="role-button ${isSelected?'active':''}" data-role="${escapeHTML(role)}" aria-pressed="${isSelected}" title="Click to toggle ${escapeHTML(role)} (select multiple roles)"><span class="role-check" aria-hidden="true">${isSelected?'✓':''}</span><span class="role-dot" style="background:${roleMeta[role].dot}"></span><span class="role-name">${escapeHTML(role)}</span><span class="role-count">${c[role]||0}</span></button>`;
+  }).join('');
   list.querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    activeRole=b.dataset.role;
+    const role=b.dataset.role;
+    if(role==='All') {
+      activeRoles.clear();
+    } else {
+      if(activeRoles.has(role)) activeRoles.delete(role);
+      else activeRoles.add(role);
+      if(roleColumns.length>0 && activeRoles.size>=roleColumns.length) activeRoles.clear();
+    }
     renderRoles();
     renderTimings();
     layout();
-    if(isMobileSidebar()) setSidebarOpen(false);
+    if(role==='All' && isMobileSidebar()) setSidebarOpen(false);
   });
   updateFilterBadge();
 }
@@ -1318,7 +1363,7 @@ function layoutTree() {
       task.dataset.nodeType='task';
       task.dataset.taskIdx=String(i);
       task.style.left='270px'; task.style.top=taskY+'px'; task.style.borderLeft=`5px solid ${t.color}`;
-      task.innerHTML=`<div class="task-top"><div class="task-number" style="background:${t.color}">${escapeHTML(t.no||String(vi+1))}</div><div class="task-copy"><div class="task-title">${highlight(t.title)}</div><div class="task-meta">${relevant.length} sub-task${relevant.length===1?'':'s'} · ${activeRole==='All'?'All roles':escapeHTML(activeRole)}</div></div><span class="chevron">⌄</span></div>`;
+      task.innerHTML=`<div class="task-top"><div class="task-number" style="background:${t.color}">${escapeHTML(t.no||String(vi+1))}</div><div class="task-copy"><div class="task-title">${highlight(t.title)}</div><div class="task-meta">${relevant.length} sub-task${relevant.length===1?'':'s'} · ${escapeHTML(getActiveRoleLabel({compact:true}))}</div></div><span class="chevron">⌄</span></div>`;
       task.onclick=()=>toggleWithAnchor(taskKey,()=>toggleTaskExpanded(i));
       nodes.appendChild(task);
 
@@ -1332,7 +1377,7 @@ function layoutTree() {
           const fullSubKey=`sub:${subKey}`;
           currentKeys.add(fullSubKey);
           const subExpanded=expandedSubtasks.has(subKey)||Boolean(search);
-          const matchingRoles=s.roles.filter(r=>activeRole==='All'||r.name===activeRole);
+          const matchingRoles=s.roles.filter(r=>roleMatchesFilter(r.name));
           const sub=document.createElement('div');
           sub.className='node subtask'+(subExpanded?'':' collapsed')+(shouldAnimate&&!prevRenderedKeys.has(fullSubKey)?' node-enter':'');
           sub.dataset.nodeKey=fullSubKey;
@@ -1496,7 +1541,7 @@ function layoutRadial() {
     taskEl.dataset.nodeType='task';
     taskEl.dataset.taskIdx=String(i);
     taskEl.style.borderLeft=`5px solid ${t.color}`;
-    taskEl.innerHTML=`<div class="task-top"><div class="task-number" style="background:${t.color}">${escapeHTML(t.no||String(vi+1))}</div><div class="task-copy"><div class="task-title">${highlight(t.title)}</div><div class="task-meta">${relevant.length} sub-task${relevant.length===1?'':'s'} · ${activeRole==='All'?'All roles':escapeHTML(activeRole)}</div></div><span class="chevron">⌄</span></div>`;
+    taskEl.innerHTML=`<div class="task-top"><div class="task-number" style="background:${t.color}">${escapeHTML(t.no||String(vi+1))}</div><div class="task-copy"><div class="task-title">${highlight(t.title)}</div><div class="task-meta">${relevant.length} sub-task${relevant.length===1?'':'s'} · ${escapeHTML(getActiveRoleLabel({compact:true}))}</div></div><span class="chevron">⌄</span></div>`;
     taskEl.onclick=()=>toggleWithAnchor(taskKey,()=>toggleTaskExpanded(i));
     nodes.appendChild(taskEl);
 
@@ -1508,7 +1553,7 @@ function layoutRadial() {
         const fullSubKey=`sub:${subKey}`;
         currentKeys.add(fullSubKey);
         const subExpanded=expandedSubtasks.has(subKey)||Boolean(search);
-        const matchingRoles=s.roles.filter(r=>activeRole==='All'||r.name===activeRole);
+        const matchingRoles=s.roles.filter(r=>roleMatchesFilter(r.name));
         const subEl=document.createElement('div');
         subEl.className='node subtask'+(subExpanded?'':' collapsed')+(shouldAnimate&&!prevRenderedKeys.has(fullSubKey)?' node-enter':'');
         subEl.dataset.nodeKey=fullSubKey;
@@ -1708,7 +1753,7 @@ function getTimelineGroups() {
     relevant.forEach(s=>{
       const phase=s.timing||'Unscheduled';
       if(!groupMap.has(phase)) groupMap.set(phase, []);
-      const roles=s.roles.filter(r=>activeRole==='All'||r.name===activeRole);
+      const roles=s.roles.filter(r=>roleMatchesFilter(r.name));
       groupMap.get(phase).push({task:t, taskIdx:i, sub:s, subIdx:t.subtasks.indexOf(s), roles});
     });
   });
@@ -1723,7 +1768,7 @@ function layoutTimeline() {
     container.innerHTML=`<div class="tl-empty">No tasks match the current role, timing, or search filter.</div>`;
     return;
   }
-  const roleLabel=activeRole==='All'?'All roles':escapeHTML(activeRole);
+  const roleLabel=escapeHTML(getActiveRoleLabel());
   const timingLabel=activeTiming==='All'?'All phases':escapeHTML(activeTiming);
   container.innerHTML=`
     <div class="timeline-header">
@@ -1899,7 +1944,7 @@ function buildTimelineExportSVG() {
   const width=920, padX=44, cardW=width-padX*2-26, startX=padX+26;
   const els=[];
   let y=42;
-  const roleLabel=activeRole==='All'?'All roles':activeRole;
+  const roleLabel=getActiveRoleLabel();
   const timingLabel=activeTiming==='All'?'All phases':activeTiming;
   const tplTitle=activePlan?.rootTitle||activePlan?.label||'Course';
   els.push(`<text x="${padX}" y="${y}" fill="#172033" font-family="${fontFamily}" font-size="22" font-weight="800">${escapeXML(tplTitle)} Planning Checklist</text>`);
@@ -2009,7 +2054,7 @@ function exportCSV() {
 
 function buildChecklistText() {
   const groups=getTimelineGroups();
-  const roleLabel=activeRole==='All'?'All roles':activeRole;
+  const roleLabel=getActiveRoleLabel();
   const timingLabel=activeTiming==='All'?'All phases':activeTiming;
   const tplTitle=activePlan?.rootTitle||activePlan?.label||'Course';
   const lines=[`# ${tplTitle} Planning Checklist (${roleLabel} · ${timingLabel})`, ''];
@@ -2063,12 +2108,13 @@ function renderPrintHandout() {
   const groups=getTimelineGroups();
   const totalSubs=groups.reduce((sum,[,items])=>sum+items.length,0);
   const title=activePlan?.rootTitle||activePlan?.label||'Course';
-  const roleLabel=activeRole==='All'?'All roles':activeRole;
+  const roleLabel=getActiveRoleLabel();
   const timingLabel=activeTiming==='All'?'All phases':activeTiming;
   const dateStr=new Date().toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
-  const filterParts=[`Role: ${roleLabel}`, `Phase: ${timingLabel}`];
+  const roleHeading=activeRoles.size>1?'Roles':'Role';
+  const filterParts=[`${roleHeading}: ${roleLabel}`, `Phase: ${timingLabel}`];
   if(search) filterParts.push(`Search: "${search}"`);
-  const singleRoleClass=activeRole!=='All' ? ' single-role' : '';
+  const singleRoleClass=activeRoles.size===1 ? ' single-role' : '';
 
   const renderPrintRoleBody=text=>{
     const items=splitRoleItems(text);
@@ -2209,6 +2255,12 @@ function rebuildDerivedState() {
     });
   });
   if(activeTiming!=='All' && !timingPhases.includes(activeTiming)) activeTiming='All';
+  if(activeRoles.size>0) {
+    for(const r of [...activeRoles]) {
+      if(!roleColumns.includes(r)) activeRoles.delete(r);
+    }
+    if(roleColumns.length>0 && activeRoles.size>=roleColumns.length) activeRoles.clear();
+  }
   const datalist=document.getElementById('timingSuggestions');
   if(datalist) {
     datalist.innerHTML=timingPhases.map(p=>`<option value="${escapeHTML(p)}"></option>`).join('');
@@ -2219,7 +2271,7 @@ function refreshAfterEdit({ ensureVisibleSub=null }={}) {
   rebuildDerivedState();
   if(ensureVisibleSub) {
     if(activeTiming!=='All' && (ensureVisibleSub.timing||'Unscheduled')!==activeTiming) activeTiming='All';
-    if(activeRole!=='All' && !ensureVisibleSub.roles.some(r=>r.name===activeRole)) activeRole='All';
+    if(activeRoles.size>0 && !ensureVisibleSub.roles.some(r=>activeRoles.has(r.name))) activeRoles.clear();
   }
   markDirty(serializeToCSV()!==savedSnapshotCSV);
   updateHistoryUI();
@@ -2973,6 +3025,13 @@ autoCollapseToggle.onchange=e=>{
   autoCollapse=Boolean(e.target.checked);
   PlanStorage.setAutoCollapse(autoCollapse);
   showToast(autoCollapse ? 'Auto-collapse enabled' : 'Auto-collapse disabled');
+};
+
+document.getElementById('clearRolesBtn').onclick=()=>{
+  activeRoles.clear();
+  renderRoles();
+  renderTimings();
+  layout();
 };
 
 const toggleSidebarBtn=document.getElementById('toggleSidebar');
